@@ -58,8 +58,9 @@ docker compose -f test/integration/compose.yaml down -v
 - **The round-trip test** writes every domain back unchanged and compares every stored key. It
   tolerates only numeric coercion and the default fills it lists (`FILLED`, `NULL_FILLED`), which
   the Open WebUI admin UI produces on every save too.
-- **CI:** `.github/workflows/integration.yml` runs the suite on pull requests that touch code or
-  tests, weekly, and on demand. The suite drives the tools in-process, not the container image.
+- **CI:** `.github/workflows/integration.yml` runs the suite on pushes to `main` and pull requests
+  that touch code or tests, weekly, and on demand. The suite drives the tools in-process, not the
+  container image.
 
 ## Support a new Open WebUI release
 

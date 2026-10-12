@@ -1,9 +1,13 @@
 name: Integration
 
 # Runs the integration suite against the Open WebUI release pinned in test/integration/compose.yaml:
-# on pull requests that touch code or tests (including Dependabot's bumps of that pin), weekly, and
-# on demand. A pinned release that is not in SUPPORTED_VERSIONS yet runs as a candidate.
+# on pushes to main and pull requests that touch code or tests (including Dependabot's bumps of that
+# pin), weekly, and on demand. A pinned release that is not in SUPPORTED_VERSIONS yet runs as a
+# candidate.
 on:
+  push:
+    branches: ["main"]
+    paths: ["src/**", "test/**", "package.json", "package-lock.json"]
   pull_request:
     branches: ["main"]
     paths: ["src/**", "test/**", "package.json", "package-lock.json"]
