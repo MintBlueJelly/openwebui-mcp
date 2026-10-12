@@ -1,0 +1,29 @@
+# The throwaway Open WebUI the integration suite runs against, locally and in CI. Dependabot bumps
+# the image tag when Open WebUI releases, which runs the suite against the new release.
+name: openwebui-mcp-it
+
+services:
+  open-webui:
+    image: ghcr.io/open-webui/open-webui:v0.12.0-slim
+    environment:
+      # Model downloads are switched off: embedding, reranker and speech use unreachable remote
+      # engines. The canary values are what the leak checks look for.
+      AUDIO_STT_ENGINE: openai
+      AUDIO_STT_OPENAI_API_KEY: sk-canarysttkey000001
+      BRAVE_SEARCH_API_KEY: canary-brave-0001
+      ENABLE_API_KEYS: "true"
+      ENABLE_OLLAMA_API: "false"
+      ENABLE_WEB_SEARCH: "true"
+      HF_HUB_OFFLINE: "1"
+      OFFLINE_MODE: "true"
+      OPENAI_API_BASE_URL: http://127.0.0.1:9/v1
+      OPENAI_API_KEY: sk-canaryopenai000001
+      RAG_EMBEDDING_ENGINE: openai
+      RAG_EMBEDDING_MODEL: embeddings
+      RAG_OPENAI_API_BASE_URL: http://127.0.0.1:9/v1
+      RAG_OPENAI_API_KEY: sk-canaryragkey000001
+      RAG_RERANKING_MODEL: ""
+      WEB_SEARCH_ENGINE: brave
+      WEBUI_SECRET_KEY: integration-test-only
+    ports:
+      - 127.0.0.1:18080:8080

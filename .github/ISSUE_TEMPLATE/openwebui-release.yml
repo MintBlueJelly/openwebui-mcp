@@ -1,0 +1,29 @@
+name: Support a new Open WebUI release
+description: Ask for, or track, support for an Open WebUI version the server refuses.
+title: "Support Open WebUI <version>"
+labels: ["openwebui-release"]
+body:
+  - type: input
+    id: version
+    attributes:
+      label: Open WebUI version
+      placeholder: "0.12.1"
+    validations:
+      required: true
+  - type: input
+    id: release
+    attributes:
+      label: Upstream release notes
+      placeholder: "https://github.com/open-webui/open-webui/releases/tag/v0.12.1"
+  - type: checkboxes
+    id: checklist
+    attributes:
+      label: Checklist (CONTRIBUTING.md, "Support a new Open WebUI release")
+      description: For the person doing the work.
+      options:
+        - label: Upstream routers, models, config and main diffed against the supported release
+        - label: Every route in ALLOWED_ROUTES and every domain in DOMAINS checked (paths, form fields, whole form or patch, response shape)
+        - label: New secret fields, sign-in settings and reload keys checked (SECRET_NAME, PROTECTED_KEYS, SIDE_EFFECT_KEYS)
+        - label: Shapes in the tool modules checked (workspace adapters, people, overview, usage)
+        - label: Version added to SUPPORTED_VERSIONS; Compatibility, integration image tag and endpoint list updated
+        - label: Integration suite passed on a fresh container of the new release

@@ -1,0 +1,40 @@
+# Conventional-Commit prefixes decide what release-please does with each update: runtime npm
+# dependencies release a patch, everything else releases nothing.
+version: 2
+updates:
+  - package-ecosystem: docker
+    directory: /
+    schedule:
+      interval: weekly
+    commit-message:
+      prefix: fix(deps)
+
+  # A new Open WebUI release arrives as a pull request bumping the integration-test pin, which runs
+  # the suite against it (integration.yml).
+  - package-ecosystem: docker-compose
+    directory: /test/integration
+    schedule:
+      interval: daily
+    commit-message:
+      prefix: chore(compat)
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    commit-message:
+      prefix: chore(ci)
+    groups:
+      actions:
+        patterns: ["*"]
+
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    commit-message:
+      prefix: fix(deps)
+      prefix-development: chore(deps-dev)
+    groups:
+      development:
+        dependency-type: development

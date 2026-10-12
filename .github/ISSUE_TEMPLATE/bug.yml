@@ -1,0 +1,59 @@
+name: Bug report
+description: Something the server does differs from its documentation.
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        For a vulnerability, do not open an issue: see SECURITY.md. Remove real secrets, keys and personal data from everything you paste.
+  - type: input
+    id: server-version
+    attributes:
+      label: Server version
+      description: The image tag you run.
+      placeholder: "1.0.0"
+    validations:
+      required: true
+  - type: input
+    id: openwebui-version
+    attributes:
+      label: Open WebUI version
+      description: As reported by get_overview.
+      placeholder: "0.12.0"
+    validations:
+      required: true
+  - type: dropdown
+    id: tool-mode
+    attributes:
+      label: Tool mode
+      options:
+        - full
+        - search
+    validations:
+      required: true
+  - type: input
+    id: client
+    attributes:
+      label: Client or gateway
+      placeholder: "Claude Code 2.x, directly"
+  - type: textarea
+    id: call
+    attributes:
+      label: Tool call
+      description: The tool name and arguments, and the result or error text.
+      render: json
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected and actual behaviour
+    validations:
+      required: true
+  - type: checkboxes
+    id: redacted
+    attributes:
+      label: Data check
+      options:
+        - label: I removed secrets, keys and personal data from this report.
+          required: true
