@@ -40,7 +40,8 @@ reversed decision is rewritten, not appended. How these were reached is in
   account keeps the primary admin out of reach and makes the server's changes attributable.
 - **Rejected:** the operator's own key; minting Open WebUI session tokens, which needs the
   instance's signing secret and could impersonate anyone; trusted-header sign-in, which changes how
-  the whole instance authenticates. Acting with each caller's own credential is an open issue.
+  the whole instance authenticates. Acting with each caller's own credential is open as
+  [#5](https://github.com/MintBlueJelly/openwebui-mcp/issues/5).
 
 ## 5. No authentication on `/mcp`
 
