@@ -1,7 +1,7 @@
 # Version comes from release-please (.github/workflows/release.yml), which stamps package.json.
 # Node runs the TypeScript sources directly (built-in type stripping) — there is no build step.
 # Pinned by digest (multi-arch index); Dependabot keeps it current.
-FROM docker.io/node:24-slim@sha256:d6aa754f16b3197301076f047b5def2f02ea1dbbc2ca920407d46d7ec7f87b20
+FROM docker.io/node:26-slim@sha256:193fe51b64e77981119c98c2002c9e32a70e2f006fb4d25068ce0558998917f0
 
 WORKDIR /app
 COPY package.json package-lock.json /app/
