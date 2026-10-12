@@ -110,7 +110,9 @@ Versioning is [SemVer](https://semver.org), driven by
     tests; pull requests also build the image for both platforms without pushing it.
   - The integration suite runs as described [above](#integration-tests).
   - Dependabot keeps the actions (pinned by commit SHA), npm dependencies, the base image digest
-    and the integration-test image current.
+    and the integration-test image current. It skips major versions of `node` and `@types/node`:
+    a Node major upgrade changes the runtime, so it is made by hand, together with the Node
+    requirement under [Set up](#set-up).
 - **Releases:**
   - On `main`, release-please keeps a release pull request open. It carries the next version, the
     changelog (`CHANGELOG.md`) and the version in `package.json`.
@@ -118,9 +120,10 @@ Versioning is [SemVer](https://semver.org), driven by
   - The same run then builds the image for `linux/amd64` and `linux/arm64` with an SBOM and
     provenance, pushes it as `X.Y.Z`, `X.Y`, `X`, `latest` and the short commit SHA, and signs it with
     cosign.
-- **The release pull request has no CI run.** GitHub Actions opens it, and GitHub starts no
-  workflows for pull requests opened that way. It changes only the changelog, `package.json` and
-  the release manifest.
+- **The release pull request's checks wait for approval.** GitHub Actions opens it, so GitHub
+  holds its workflow runs until a maintainer approves them on the pull request. It changes only
+  the changelog, `package.json`, `package-lock.json` and the release manifest, so it can be merged
+  without them.
 - **Repository setting:** "Allow GitHub Actions to create and approve pull requests" must be on.
 
 The commit type decides the release:

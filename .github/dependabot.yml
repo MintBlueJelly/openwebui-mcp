@@ -1,5 +1,6 @@
 # Conventional-Commit prefixes decide what release-please does with each update: runtime npm
-# dependencies release a patch, everything else releases nothing.
+# dependencies and the base image release a patch, everything else releases nothing. Node majors
+# are upgraded by hand (CONTRIBUTING.md § Commits and releases).
 version: 2
 updates:
   - package-ecosystem: docker
@@ -8,6 +9,9 @@ updates:
       interval: weekly
     commit-message:
       prefix: fix(deps)
+    ignore:
+      - dependency-name: node
+        update-types: ["version-update:semver-major"]
 
   # A new Open WebUI release arrives as a pull request bumping the integration-test pin, which runs
   # the suite against it (integration.yml).
@@ -35,6 +39,9 @@ updates:
     commit-message:
       prefix: fix(deps)
       prefix-development: chore(deps-dev)
+    ignore:
+      - dependency-name: "@types/node"
+        update-types: ["version-update:semver-major"]
     groups:
       development:
         dependency-type: development
