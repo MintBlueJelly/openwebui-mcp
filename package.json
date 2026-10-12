@@ -1,6 +1,6 @@
 {
   "name": "openwebui-mcp",
-  "version": "0.0.0",
+  "version": "1.0.0",
   "description": "MCP server for auditing and tuning an Open WebUI instance's configuration",
   "license": "MIT",
   "private": true,
