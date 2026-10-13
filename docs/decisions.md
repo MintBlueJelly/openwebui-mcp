@@ -7,21 +7,21 @@ reversed decision is rewritten, not appended. How these were reached is in
 
 ## 1. Hand-written tools, not generated from the API
 
-- **Decision:** 28 tools written by hand against Open WebUI's admin routers.
+- **Decision:** every tool is written by hand against Open WebUI's admin routers.
 - **Why:** each write needs logic an API description cannot carry: read before write, secret
   restore, refusals, previews.
 - **Rejected:** generating tools from Open WebUI's OpenAPI description. It is served only in
-  development mode, covers about 580 routes including chats and inference, and would pass whole-form
-  writes and secrets through unchanged.
+  development mode, covers hundreds of routes, chats and inference among them, and would pass
+  whole-form writes and secrets through unchanged.
   [TETRA-2023/open-webui-mcp](https://github.com/TETRA-2023/open-webui-mcp), generated from that
-  description with FastMCP, exposes 317 tools after its own route filter, chat routes among them.
-  Terraform providers trail Open WebUI by several minor versions and have no agent in the loop.
+  description with FastMCP, exposes chat routes among its tools, even after its own route filter.
+  Terraform providers lag behind Open WebUI releases and have no agent in the loop.
 
 ## 2. TypeScript
 
-- **Decision:** TypeScript on Node 24, with the MCP TypeScript SDK v2 and zod schemas.
-- **Why:** tool inputs are typed at compile time, the server needs two runtime packages, and the
-  author reads TypeScript most easily.
+- **Decision:** TypeScript on Node, with the official MCP TypeScript SDK and zod schemas.
+- **Why:** tool inputs are typed at compile time, the server needs only the MCP SDK and zod at
+  runtime, and the author reads TypeScript most easily.
 - **Rejected:** Python with FastMCP. Its built-in tool search was the main draw, but in 2026 the
   official SDK renamed FastMCP, FastMCP moved from 3 to 4, and the SDK moved to an HTTP client the
   usual mocking libraries do not support.
@@ -102,8 +102,8 @@ reversed decision is rewritten, not appended. How these were reached is in
 
 ## 11. Sign-in settings are refused
 
-- **Decision:** API keys, MFA, OAuth, LDAP, signup, default role and group, JWT expiry and the
-  instance URL cannot be changed through the server.
+- **Decision:** sign-in settings ([the list](tools.md#refusals)) cannot be changed through the
+  server.
 - **Why:** a wrong value locks people out or opens the instance.
 - **Rejected:** allowing them behind the approval prompt.
 

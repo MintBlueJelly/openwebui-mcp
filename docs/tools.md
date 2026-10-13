@@ -77,7 +77,7 @@ In [search mode](operations.md#use-search-mode) the client sees two tools instea
 
 ## Making a change
 
-The seven tools with a **Preview** entry change state through a dry run first:
+The tools with a **Preview** entry change state through a dry run first:
 
 1. **Preview.** The agent calls `preview_change` with the target and the same arguments the write
    will use. The result lists each changed path with `before` and `after`. Long text appears as the
@@ -114,8 +114,9 @@ The seven tools with a **Preview** entry change state through a dry run first:
 - Their only gate is the client's approval prompt.
 - `rollback_workspace_item` on a tool or function shows the code it reinstated in `changes`, and
   its `risk_signals`.
-- `reindex_knowledge` with `scope: "all"` can run for up to an hour. A client timeout does not mean
-  it failed.
+- `reindex_knowledge` with `scope: "all"` can run long; the server waits for it longer than for
+  other requests ([Endpoints](configuration.md#endpoints)). A client timeout does not mean it
+  failed.
 
 ## Secrets
 

@@ -11,7 +11,8 @@
 
 ## Set up
 
-You need Node 24.12 or later, and Docker or Podman with Compose for the integration tests.
+You need the Node version that `engines` in `package.json` names, and Docker or Podman with
+Compose for the integration tests.
 
 ```sh
 npm ci
@@ -88,7 +89,9 @@ A green candidate run is evidence, not support. To add the version:
      types.
    - `src/tools/usage.ts`: the analytics and evaluation responses.
 4. **Update the code** and add the version to `SUPPORTED_VERSIONS`, in Dependabot's pull request.
-5. **Update the documents** named in the [triggers](#documentation).
+5. **Update the documents** named in the [triggers](#documentation), and re-check the Open WebUI
+   menu paths and setting names the documents quote (README client table, quick start, operations,
+   configuration).
 6. **Retitle the pull request** `feat: support Open WebUI X.Y.Z` before merging, so it releases.
 
 ## Pull requests
@@ -112,15 +115,15 @@ Versioning is [SemVer](https://semver.org), driven by
   - The integration suite runs as described [above](#integration-tests).
   - Dependabot keeps the actions (pinned by commit SHA), npm dependencies, the base image digest
     and the integration-test image current. It skips major versions of `node` and `@types/node`:
-    a Node major upgrade changes the runtime, so it is made by hand, together with the Node
-    requirement under [Set up](#set-up).
+    a Node major upgrade changes the runtime, so it is made by hand, together with `engines` in
+    `package.json`.
 - **Releases:**
   - On `main`, release-please keeps a release pull request open. It carries the next version, the
     changelog (`CHANGELOG.md`) and the version in `package.json`.
   - Merging it tags `vX.Y.Z` and creates a GitHub release.
   - The same run then builds the image for `linux/amd64` and `linux/arm64` with an SBOM and
-    provenance, pushes it as `X.Y.Z`, `X.Y`, `X`, `latest` and the short commit SHA, and signs it with
-    cosign.
+    provenance, pushes it under the tags listed in [Image](docs/configuration.md#image), and signs
+    it with cosign.
 - **The release pull request's checks wait for approval.** GitHub Actions opens it, so GitHub
   holds its workflow runs until a maintainer approves them on the pull request. It changes only
   the changelog, `package.json`, `package-lock.json` and the release manifest, so it can be merged
@@ -152,8 +155,7 @@ follow the table: runtime dependencies and the base image release a patch, every
 ## Code style
 
 Biome formats, lints and sorts imports (`biome.json`); `tsc --noEmit` in strict mode is the type
-gate. The formatter decides layout: semicolons, single quotes, no trailing commas, two-space indent,
-100 columns, LF. These rules need judgement:
+gate. The formatter decides layout (`biome.json`). These rules need judgement:
 
 - **Strings are never broken to fit the width.** Tool descriptions and error messages stay single
   literals. A body that wraps from its `if`, `for` or `while` line gets braces.

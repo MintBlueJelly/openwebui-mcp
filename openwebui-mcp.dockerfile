@@ -15,7 +15,7 @@ ENV NODE_ENV=production \
     NODE_OPTIONS=--max-old-space-size=320 \
     PORT=8000
 
-# node:24-slim ships a `node` user at UID/GID 1000 with a real passwd entry.
+# The Node base image ships a `node` user at UID/GID 1000 with a real passwd entry.
 USER 1000:1000
 EXPOSE 8000
 ENTRYPOINT ["node", "/app/src/main.ts"]

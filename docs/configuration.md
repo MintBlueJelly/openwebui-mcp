@@ -36,8 +36,8 @@ An API key (`sk-…`) of an Open WebUI account with the **admin** role.
   without saying so. A non-admin key also needs the `features.api_keys` permission, or Open WebUI
   answers 403 to every call.
 - **Everything is recorded as the key's account.** It owns the items the agent creates and appears
-  as the author in version history. Each request refreshes its last-active time, so for three
-  minutes after a call it counts as an active user, including in `get_usage_report`.
+  as the author in version history. Each request refreshes its last-active time, so for a few
+  minutes after each call it counts as an active user, including in `get_usage_report`.
 
 What the key lets the server reach, and what the server refuses, is explained in
 [Security model](security.md#the-admin-key).

@@ -22,7 +22,7 @@ full access, outside all of these limits.
 | Boundary | What crosses it | Protection |
 | --- | --- | --- |
 | Client → server | MCP over HTTP to `/mcp` | **Only an `Origin` check**: a browser may call it only from a page on localhost or in `ALLOWED_ORIGINS`, which stops DNS rebinding. No authentication, no TLS, no `Host` check, listens on all interfaces. The deployment must restrict who can reach it ([how](operations.md#restrict-access-to-mcp)) |
-| Server → Open WebUI | REST calls with the admin key as a bearer token | A route allowlist, redirects not followed, a 30-second timeout. TLS only if `OPENWEBUI_URL` uses `https` |
+| Server → Open WebUI | REST calls with the admin key as a bearer token | A route allowlist, redirects not followed, a request timeout. TLS only if `OPENWEBUI_URL` uses `https` |
 | Open WebUI → its tools and functions | Python code imported into the Open WebUI process | None. See [Code](#code) |
 
 ## The admin key
@@ -42,15 +42,15 @@ WebUI's API. The server's [route allowlist](#guarantees) is what keeps those out
 
 ## Approval
 
-- **The seven update and set tools need a preview.** They refuse to write without a `base_hash`
+- **The update and set tools need a preview.** They refuse to write without a `base_hash`
   from `preview_change`, and refuse if the state changed since or the arguments differ from the
   preview's. The planned diff is therefore in the conversation before the approval prompt for the
   write.
 - **`base_hash` binds the change.** It hashes the redacted state before and after, so a write must
   repeat the previewed arguments, and new code needs a preview of that code. It shows that the
   change was previewed, not that the approver read the preview.
-- **Seven tools have no preview:** the create, delete, rollback and reindex tools. The approval
-  prompt is their only gate.
+- **The other write tools have no preview:** the create, delete, rollback and reindex tools. The
+  approval prompt is their only gate.
 - **The server cannot tell whether a human approved anything.** It sets MCP annotations so clients
   can gate on them: read-only tools are `readOnlyHint: true`, and every other tool is not.
   [Require approval for writes](operations.md#require-approval-for-writes) shows how.
@@ -77,7 +77,8 @@ held to; a guarantee here never claims more than its invariant.
   - bulk sync and delete routes
 - **Also refused:** the query parameters `include_content` and `include_valves`. Redirects are not
   followed.
-- **Limit:** the list is checked against Open WebUI 0.12.0. A future release could return more from
+- **Limit:** the list is checked against each supported release
+  ([Compatibility](configuration.md#compatibility)). A future release could return more from
   a listed route, which is one reason other versions are refused.
 - **Test:** `test/client.test.ts` checks samples of allowed and refused routes.
 
@@ -91,8 +92,8 @@ held to; a guarantee here never claims more than its invariant.
 
 **Secret fields are masked on reads.**
 - **Mechanism:** `redact()` masks fields by name, plus password-type valves and their defaults, and
-  credentials inside URLs. `scrub()` then replaces `sk-` keys, common token prefixes (GitHub,
-  GitLab, Slack, Google, AWS), bearer tokens and JWTs in every result and error.
+  credentials inside URLs. `scrub()` then replaces `sk-` keys, common token prefixes
+  ([examples](tools.md#secrets)), bearer tokens and JWTs in every result and error.
 - **Limit:** detection is by field name and by those few shapes. A secret stored under an ordinary
   name, or written into free text, is returned as it is. Examples: a prompt, a system prompt, skill
   content, a key of another shape hard-coded in tool source (`include_source`).

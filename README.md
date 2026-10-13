@@ -45,7 +45,7 @@ from the preview's …`.
   a conversation. That is a choice, not a gap. [What the agent sees](docs/security.md#what-the-agent-sees)
 - **Show or set secret values.** Keys read as `<redacted>`; new ones are entered in Open WebUI, and
   a key never follows its URL to another host. [Secrets](docs/tools.md#secrets)
-- **Change sign-in settings:** signup, OAuth, LDAP, MFA, API keys, default roles.
+- **Change sign-in settings** such as signup, OAuth, LDAP, MFA and API keys.
   [Refusals](docs/tools.md#refusals)
 - **Update without a preview.** Every update needs the `base_hash` from `preview_change`, and your
   client's approval prompt decides. Creates, deletes, rollbacks and reindexing go straight to that

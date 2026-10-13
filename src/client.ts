@@ -75,8 +75,8 @@ export class OwuiClient {
   }
 
   /**
-   * Cached for five minutes. Never called on initialize or tools/list: gateways health-check every
-   * backend every few seconds, and those probes must not reach Open WebUI.
+   * Cached for `VERSION_TTL_MS`. Never called on initialize or tools/list: gateways health-check
+   * every backend every few seconds, and those probes must not reach Open WebUI.
    */
   async version(): Promise<string> {
     if (this.#version !== undefined && this.#now() - this.#version.at < VERSION_TTL_MS) {

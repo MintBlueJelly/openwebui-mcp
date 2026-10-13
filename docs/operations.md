@@ -108,14 +108,13 @@ The list follows the server's route allowlist. Check it again after upgrading th
 3. Call `get_overview`: `open_webui.version` shows the new version, and `open_webui.support` shows
    `supported`.
 
-The server re-checks the version at most five minutes after Open WebUI changes; restart it to check
-at once.
+The server caches the version it checked ([Endpoints](configuration.md#endpoints)); restart it to
+check at once.
 
 ## Upgrade this server
 
-1. Read the release notes between your tag and the target. A major version marks a breaking change:
-   a tool removed or renamed, an input schema changed incompatibly, an environment variable renamed
-   or removed, an Open WebUI version dropped, or a stricter default.
+1. Read the release notes between your tag and the target. A major version marks a breaking change
+   ([what counts](../CONTRIBUTING.md#commits-and-releases)).
 2. Change the pinned image tag and restart.
 3. If clients gate approval by tool name, compare the [tools table](tools.md#tools) with your rules.
 4. If you use endpoint restrictions, compare the list above with your **Allowed Endpoints**.
@@ -153,6 +152,6 @@ The server keeps no log of its own. Collect stdout with your platform's log pipe
 | `Open WebUI <version> is not a supported version` | Open WebUI runs a release this server does not support | See [Upgrade Open WebUI](#upgrade-open-webui) |
 | Out-of-memory restarts | The container limit is below the heap cap | See [Image](configuration.md#image) |
 | `refused: … is not on this server's route allowlist` | A tool tried a route outside the allowlist; a bug | Report it as an issue |
-| `403` with `Invalid Origin: <host>` | A browser-based client calls `/mcp` from a page that is not on localhost | Add the page's host name to `ALLOWED_ORIGINS` |
+| `403` refusing the request's `Origin` | A browser-based client calls `/mcp` from a page that is not on localhost | Add the page's host name to `ALLOWED_ORIGINS` |
 | Startup exits with `<NAME> is required` or `TOOL_MODE must be …` | A required variable is missing, or `TOOL_MODE` is invalid | See [Environment](configuration.md#environment) |
 | `… was redirected (3xx); not followed` | `OPENWEBUI_URL` points at a proxy that redirects, often `http` → `https` or a missing path prefix | Use the final URL |
