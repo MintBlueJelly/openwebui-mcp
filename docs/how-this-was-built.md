@@ -9,23 +9,25 @@ the method says more about the code's reliability than the code alone.
 ## The author's part
 
 - **The problem and the requirements.** An agent that audits and tunes a live Open WebUI. Before
-  anything was built, the author had existing solutions surveyed and the effort of a custom server
-  estimated. The scope: settings, workspace items, users and groups, and usage aggregates, with
-  chats, messages and files out of reach. Live writes behind the client's approval prompt, a
-  dedicated service account, and deletes allowed behind approval.
+  anything was built, the author commissioned a survey of existing solutions and an estimate of
+  the effort of a custom server. The scope: settings, workspace items, users and groups, and usage
+  aggregates, with chats, messages and files out of reach. Live writes behind the client's
+  approval prompt, a dedicated service account, and deletes allowed behind approval.
 - **Decisions.** Each product question was put to the author with options and a recommendation, and
   the author chose, not always the recommended option. The author sent the first plan back with
-  four challenges: agent guidance in AGENTS.md only, a comparison of Python and TypeScript, an
-  optional tool-search mode for local models and many servers, and research on tool naming; the
-  last three became decisions 2, 14 and 15. The mechanisms that enforce the requirements (decisions
-  3, 5 to 9 and 11) are the agent's design, derived from Open WebUI's source; the author approved
-  them and had the security review attack them.
+  challenges, three of which became decisions: the language, the optional search mode and the tool
+  naming.
+- **Mechanisms.** The mechanisms that enforce the requirements (stateless serving, the `Origin`
+  check, the route allowlist, secret handling, read-merge-write, the preview and the sign-in
+  refusals) are the agent's design, derived from Open WebUI's source; the author approved them and
+  had the security review attack them.
 - **Challenges.** The agent first recommended a range of supported Open WebUI versions, with reads
   allowed on any version. The author asked whether the limits should cover reads too and how
-  scheduled tests would be triggered; the answer became decision 13. The author also found
-  inconsistencies in the documents that the agent had missed, proposed the persona-based structure
-  the documentation review then applied, and caught a tools reference that contradicted its own
-  ordering rule.
+  scheduled tests would be triggered; the answer, a version gate that refuses reads as well as
+  writes on an untested release, became
+  [decision 13](decisions.md#13-one-supported-open-webui-release-followed-quickly). The author also
+  found inconsistencies in the documents that the agent had missed, and proposed the persona-based
+  structure the documentation review then applied.
 - **Quality by process, not by line.** The author did not read every line of code. Quality rests
   on three things the author put in place: binding contracts (the invariants in
   [AGENTS.md](../AGENTS.md#invariants) and the [code style](../CONTRIBUTING.md#code-style)), tests
@@ -80,9 +82,7 @@ It also raised seven medium and six low findings and eight design questions. All
 decided before the first commit, except one design note left as is: the server is rebuilt for each
 request, at a memory cost within its limits.
 
-Each code fix came with a test that reproduces the finding. One piece of advice was taken further
-than suggested, following the author's earlier challenge: the version gate refuses reads as well as
-writes on an untested release.
+Each code fix came with a test that reproduces the finding.
 
 **Final security review**, on Claude Fable 5.1, after the fixes. Verdict: not ready, with one
 blocking and one high-severity finding:
