@@ -1,9 +1,9 @@
 name: Release
 
-# Every push to main and every pull request to it is linted, typechecked and tested. On main,
-# release-please keeps a release pull request open with the next version (from Conventional
-# Commits) and the changelog; merging it tags the release, and only then is the image built, signed
-# and pushed under that version.
+# Every push to main and every pull request to it is linted, typechecked, and tested with the unit
+# and integration suites. On main, release-please keeps a release pull request open with the next
+# version (from Conventional Commits) and the changelog; merging it tags the release, and only then
+# is the image built from the tagged commit, signed and pushed under that version.
 on:
   push:
     branches: ["main"]
@@ -35,12 +35,16 @@ jobs:
       - name: Typecheck
         run: npm run typecheck
 
-      # The integration suite runs in integration.yml.
       - name: Test
         run: npm test
 
+  integration:
+    permissions:
+      contents: read
+    uses: ./.github/workflows/integration.yml
+
   release:
-    needs: test
+    needs: [test, integration]
     if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     permissions:
@@ -48,6 +52,7 @@ jobs:
       pull-requests: write # the release pull request
     outputs:
       created: ${{ steps.release.outputs.release_created }}
+      sha: ${{ steps.release.outputs.sha }}
       version: ${{ steps.release.outputs.version }}
     steps:
       - id: release
@@ -64,8 +69,14 @@ jobs:
       contents: read
       id-token: write # keyless signing
       packages: write # push the image to ghcr.io
+    # One publication at a time; a second release waits rather than racing this one.
+    concurrency:
+      group: image
+      cancel-in-progress: false
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ needs.release.outputs.sha }}
 
       - uses: docker/setup-qemu-action@99012661954931238ded8c8b007157a8430204e1 # v4.4.0
 

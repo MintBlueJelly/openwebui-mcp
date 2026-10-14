@@ -394,3 +394,33 @@ test('scrub catches common token prefixes', () => {
     );
   }
 });
+
+test('scrub keeps JSON text valid when a masked value ends at an escaped quote', () => {
+  const json = JSON.stringify({
+    message: JSON.stringify({ url: 'https://x.example.test/?token=abc', page: '?page=2' })
+  });
+  const out = scrub(json);
+  assert.doesNotMatch(out, /abc/);
+  assert.deepEqual(JSON.parse(JSON.parse(out).message), {
+    url: `https://x.example.test/?token=${REDACTED}`,
+    page: '?page=2'
+  });
+});
+
+// Names, prompts and feedback are written by any Open WebUI user, so a rule that backtracks would
+// let one crafted string block the event loop for every client.
+test('scrub stays linear on input built to make its rules backtrack', () => {
+  for (const input of [
+    '?key'.repeat(250_000),
+    `?${'key'.repeat(330_000)}`,
+    'a.'.repeat(500_000),
+    `://${'a:'.repeat(500_000)}`,
+    'eyJabcde.'.repeat(110_000),
+    `Bearer ${'a'.repeat(7)} `.repeat(60_000)
+  ]) {
+    const started = performance.now();
+    scrub(input);
+    const ms = performance.now() - started;
+    assert.ok(ms < 500, `${input.slice(0, 12)}… took ${Math.round(ms)} ms`);
+  }
+});

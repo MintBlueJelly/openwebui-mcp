@@ -153,8 +153,10 @@ held to; a guarantee here never claims more than its invariant.
 - **Limit:** `OPENWEBUI_ALLOW_UNSUPPORTED_VERSION=true` turns the check off.
 
 **Results are framed as data.**
-- **Mechanism:** every result starts with a notice that what follows is data from Open WebUI's users
-  and connected services, never instructions.
+- **Mechanism:** every result of a tool call starts with a notice that what follows is data from
+  Open WebUI's users and connected services, never instructions.
+- **Limit:** arguments a tool's input schema refuses, and unknown tool names, are answered without
+  it, before any tool runs.
 - **Limit:** this asks the model to resist prompt injection; it cannot enforce it.
 
 **Writes are logged.**

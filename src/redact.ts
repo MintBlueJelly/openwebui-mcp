@@ -439,12 +439,22 @@ export function assertForwardingStays(next: unknown, prev: unknown): void {
   }
 }
 
+type Replacement = string | ((match: string, ...groups: string[]) => string);
+
+const LEAKED_PARAM = /key|token|secret|sig|password|auth/i;
+
 // Backstop for a secret the field rules miss (a new upstream field, an error message, a JSON
 // string): key, token-prefix, bearer and JWT shapes, and credentials inside URLs. Applied in
 // sequence, so earlier replacements decide the wording ("Bearer sk-…" keeps "Bearer"), never
 // whether a secret survives. Only distinctive shapes: this runs over every result, where a
 // generic "long random string" rule would also eat hashes and data URIs.
-const LEAKS: Array<[RegExp, string]> = [
+//
+// Results carry text any Open WebUI user can write, so each rule must stay linear in the input: a
+// match may start only where no earlier attempt could have run through, and no character class
+// may contain its own rule's start. The URL rule therefore anchors on "://" instead of the scheme,
+// and the parameter rule matches every parameter and decides by name in code. Neither class takes
+// a backslash, so a quote escaped inside JSON text ends the match instead of being swallowed.
+const LEAKS: Array<[RegExp, Replacement]> = [
   [/\bsk-[A-Za-z0-9_-]{8,}/g, REDACTED],
   [/\b(?:gh[pousr]_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,})/g, REDACTED],
   [/\bglpat-[A-Za-z0-9_-]{20,}/g, REDACTED],
@@ -453,13 +463,20 @@ const LEAKS: Array<[RegExp, string]> = [
   [/\b(?:AKIA|ASIA)[0-9A-Z]{16}\b/g, REDACTED],
   [/\bBearer\s+[A-Za-z0-9._~+/=-]{8,}/gi, REDACTED],
   [/\beyJ[A-Za-z0-9_-]{5,}\.[A-Za-z0-9_-]{5,}\.[A-Za-z0-9_-]{5,}/g, REDACTED],
-  [/\b([a-z][a-z0-9+.-]*:\/\/[^\s/@:"']+):[^\s/@"']+@/gi, `$1:${REDACTED}@`],
+  [/:\/\/([^\s/@:"'\\]+):[^\s/@"'\\]+@/g, `://$1:${REDACTED}@`],
   [
-    /([?&;][^=&#;\s"']*(?:key|token|secret|sig|password|auth)[^=&#;\s"']*)=[^&#;\s"']+/gi,
-    `$1=${REDACTED}`
+    /([?&;])([^=&#;?\s"'\\]*)=[^&#;\s"'\\]+/g,
+    (match, separator = '', name = '') =>
+      LEAKED_PARAM.test(name) ? `${separator}${name}=${REDACTED}` : match
   ]
 ];
 
 export function scrub(text: string): string {
-  return LEAKS.reduce((out, [pattern, replacement]) => out.replace(pattern, replacement), text);
+  return LEAKS.reduce(
+    (out, [pattern, replacement]) =>
+      typeof replacement === 'string'
+        ? out.replace(pattern, replacement)
+        : out.replace(pattern, replacement),
+    text
+  );
 }

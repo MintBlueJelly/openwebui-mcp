@@ -59,9 +59,9 @@ docker compose -f test/integration/compose.yaml down -v
 - **The round-trip test** writes every domain back unchanged and compares every stored key. It
   tolerates only numeric coercion and the default fills it lists (`FILLED`, `NULL_FILLED`), which
   the Open WebUI admin UI produces on every save too.
-- **CI:** `.github/workflows/integration.yml` runs the suite on pushes to `main` and pull requests
-  that touch code or tests, weekly, and on demand. The suite drives the tools in-process, not the
-  container image.
+- **CI:** `.github/workflows/integration.yml` runs the suite. `release.yml` calls it on every push
+  to `main` and every pull request, and a release waits for it; it also runs weekly and on demand.
+  The suite drives the tools in-process, not the container image.
 
 ## Support a new Open WebUI release
 
@@ -110,9 +110,9 @@ Versioning is [SemVer](https://semver.org), driven by
 [Conventional Commits](https://www.conventionalcommits.org) through release-please.
 
 - **CI:**
-  - Every push to `main` and every pull request to it runs `biome ci`, the typecheck and the unit
-    tests; pull requests also build the image for both platforms without pushing it.
-  - The integration suite runs as described [above](#integration-tests).
+  - Every push to `main` and every pull request to it runs `biome ci`, the typecheck, the unit
+    tests and the [integration suite](#integration-tests); pull requests also build the image for
+    both platforms without pushing it.
   - Dependabot keeps the actions (pinned by commit SHA), npm dependencies, the base image digest
     and the integration-test image current. It skips major versions of `node` and `@types/node`:
     a Node major upgrade changes the runtime, so it is made by hand, together with `engines` in
@@ -121,8 +121,8 @@ Versioning is [SemVer](https://semver.org), driven by
   - On `main`, release-please keeps a release pull request open. It carries the next version, the
     changelog (`CHANGELOG.md`) and the version in `package.json`.
   - Merging it tags `vX.Y.Z` and creates a GitHub release.
-  - The same run then builds the image for `linux/amd64` and `linux/arm64` with an SBOM and
-    provenance, pushes it under the tags listed in [Image](docs/configuration.md#image), and signs
+  - The same run then checks out the tagged commit and builds the image for `linux/amd64` and
+    `linux/arm64` with an SBOM and provenance, pushes it under the tags listed in [Image](docs/configuration.md#image), and signs
     it with cosign.
 - **The release pull request's checks wait for approval.** GitHub Actions opens it, so GitHub
   holds its workflow runs until a maintainer approves them on the pull request. It changes only
@@ -134,8 +134,8 @@ The commit type decides the release:
 
 | Commit | Release |
 | --- | --- |
-| `docs`, `chore`, `test`, `refactor`, `style`, `perf`, `build`, `ci`, `revert` | none on its own |
-| `fix`, `deps` | patch |
+| `docs`, `chore`, `test`, `refactor`, `style`, `build`, `ci`, and any type not listed here | none on its own |
+| `fix`, `perf`, `revert` | patch |
 | `feat` | minor |
 | any type with `!` (`feat!`, `fix!`), or a `BREAKING CHANGE:` footer | major |
 
